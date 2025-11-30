@@ -1,5 +1,5 @@
 import tkinter as tk
-from tkinter import messagebox, ttk
+from tkinter import messagebox
 
 # ---------------- Caesar Cipher Logic ---------------- #
 
@@ -16,6 +16,40 @@ def encrypt(text, shift):
 def decrypt(text, shift):
     return encrypt(text, -shift)
 
+# ---------------- THEME SWITCH FUNCTION ---------------- #
+
+def switch_theme():
+    global dark_mode
+
+    dark_mode = not dark_mode
+
+    if dark_mode:
+        apply_theme("#1e1e1e", "#ffffff", "#333333", "#4e9eff")
+        theme_btn.config(text="Switch to Light Mode")
+    else:
+        apply_theme("#f2f2f2", "#000000", "#ffffff", "#0078d7")
+        theme_btn.config(text="Switch to Dark Mode")
+
+def apply_theme(bg, fg, entry_bg, accent):
+    root.config(bg=bg)
+    frame.config(bg=bg)
+    button_frame.config(bg=bg)
+    
+    title_label.config(bg=bg, fg=accent)
+
+    message_label.config(bg=bg, fg=fg)
+    shift_label.config(bg=bg, fg=fg)
+    output_label.config(bg=bg, fg=fg)
+
+    message_entry.config(bg=entry_bg, fg=fg, insertbackground=fg)
+    shift_entry.config(bg=entry_bg, fg=fg, insertbackground=fg)
+
+    output_box.config(bg=entry_bg, fg=accent)
+
+    encrypt_btn.config(bg=accent, fg="white", activebackground="#2d77cc")
+    decrypt_btn.config(bg=accent, fg="white", activebackground="#2d77cc")
+    theme_btn.config(bg=accent, fg="white", activebackground="#2d77cc")
+
 # ---------------- GUI Functions ---------------- #
 
 def perform_encryption():
@@ -28,8 +62,8 @@ def perform_encryption():
 
     encrypted_text = encrypt(message, int(shift_value))
     output_box.config(state="normal")
-    output_box.delete(1.0, tk.END)
-    output_box.insert(tk.END, encrypted_text)
+    output_box.delete("1.0", "end")
+    output_box.insert("end", encrypted_text)
     output_box.config(state="disabled")
 
 def perform_decryption():
@@ -42,82 +76,74 @@ def perform_decryption():
 
     decrypted_text = decrypt(message, int(shift_value))
     output_box.config(state="normal")
-    output_box.delete(1.0, tk.END)
-    output_box.insert(tk.END, decrypted_text)
+    output_box.delete("1.0", "end")
+    output_box.insert("end", decrypted_text)
     output_box.config(state="disabled")
 
 
 # --------------------- GUI Setup --------------------- #
 
 root = tk.Tk()
-root.title("🔐 Caesar Cipher - Dark Mode")
-root.geometry("550x480")
+root.title("🔐 Caesar Cipher - Modern Tkinter UI")
+root.geometry("600x500")
 root.resizable(False, False)
 
-# Dark theme colors
-bg_color = "#1e1e1e"
-fg_color = "#ffffff"
-accent_color = "#4e9eff"
-entry_bg = "#2c2c2c"
-btn_bg = "#3a3a3a"
+# default theme
+dark_mode = True  
 
-root.config(bg=bg_color)
+frame = tk.Frame(root)
+frame.pack(pady=20)
 
-# ------------ Styled Title ------------ #
+# ------------ Title ------------ #
 
-title_label = tk.Label(
-    root,
-    text="Caesar Cipher – Dark Mode",
-    font=("Segoe UI", 18, "bold"),
-    fg=accent_color,
-    bg=bg_color
-)
-title_label.pack(pady=20)
+title_label = tk.Label(root, text="Caesar Cipher (Modern Tkinter UI)", 
+                       font=("Segoe UI", 20, "bold"))
+title_label.pack(pady=15)
 
-# ------------ Input Frame ------------ #
+# ------------ Inputs ------------ #
 
-frame = tk.Frame(root, bg=bg_color)
-frame.pack(pady=10)
+message_label = tk.Label(frame, text="Enter Message:", font=("Segoe UI", 12))
+message_label.grid(row=0, column=0, padx=20, pady=10, sticky="w")
 
-label_style = {"font": ("Segoe UI", 12), "bg": bg_color, "fg": fg_color}
-
-tk.Label(frame, text="Message:", **label_style).grid(row=0, column=0, pady=10, sticky="w")
-message_entry = tk.Entry(frame, width=40, font=("Segoe UI", 12), bg=entry_bg, fg="white", insertbackground="white", relief="flat")
+message_entry = tk.Entry(frame, width=40, font=("Segoe UI", 12), relief="flat")
 message_entry.grid(row=0, column=1, padx=10)
 
-tk.Label(frame, text="Shift Value:", **label_style).grid(row=1, column=0, pady=10, sticky="w")
-shift_entry = tk.Entry(frame, width=10, font=("Segoe UI", 12), bg=entry_bg, fg="white", insertbackground="white", relief="flat")
-shift_entry.grid(row=1, column=1, sticky="w")
+shift_label = tk.Label(frame, text="Shift Value:", font=("Segoe UI", 12))
+shift_label.grid(row=1, column=0, padx=20, pady=10, sticky="w")
+
+shift_entry = tk.Entry(frame, width=10, font=("Segoe UI", 12), relief="flat")
+shift_entry.grid(row=1, column=1, padx=10, sticky="w")
 
 # ------------ Buttons ------------ #
 
-button_frame = tk.Frame(root, bg=bg_color)
-button_frame.pack(pady=20)
+button_frame = tk.Frame(root)
+button_frame.pack(pady=10)
 
-btn_style = {
-    "font": ("Segoe UI", 12, "bold"),
-    "bg": btn_bg,
-    "fg": "white",
-    "width": 12,
-    "height": 1,
-    "activebackground": accent_color,
-    "activeforeground": "white",
-    "relief": "flat",
-    "cursor": "hand2",
-}
+encrypt_btn = tk.Button(button_frame, text="Encrypt", width=15, font=("Segoe UI", 12, "bold"),
+                        relief="flat", cursor="hand2", command=perform_encryption)
+encrypt_btn.grid(row=0, column=0, padx=10)
 
-encrypt_btn = tk.Button(button_frame, text="Encrypt", command=perform_encryption, **btn_style)
-encrypt_btn.grid(row=0, column=0, padx=15)
+decrypt_btn = tk.Button(button_frame, text="Decrypt", width=15, font=("Segoe UI", 12, "bold"),
+                        relief="flat", cursor="hand2", command=perform_decryption)
+decrypt_btn.grid(row=0, column=1, padx=10)
 
-decrypt_btn = tk.Button(button_frame, text="Decrypt", command=perform_decryption, **btn_style)
-decrypt_btn.grid(row=0, column=1, padx=15)
+# ------------ Theme Switch ------------ #
+
+theme_btn = tk.Button(root, text="Switch to Light Mode", width=20,
+                      font=("Segoe UI", 12), relief="flat",
+                      cursor="hand2", command=switch_theme)
+theme_btn.pack(pady=10)
 
 # ------------ Output Box ------------ #
 
-output_label = tk.Label(root, text="Output:", font=("Segoe UI", 12, "bold"), fg=fg_color, bg=bg_color)
+output_label = tk.Label(root, text="Output:", font=("Segoe UI", 13, "bold"))
 output_label.pack()
 
-output_box = tk.Text(root, height=8, width=60, font=("Consolas", 12), bg="#121212", fg="#00ff9c", relief="flat", state="disabled")
+output_box = tk.Text(root, width=60, height=8, font=("Consolas", 12),
+                     relief="flat", state="disabled")
 output_box.pack(pady=10)
+
+# apply initial theme
+apply_theme("#1e1e1e", "#ffffff", "#333333", "#4e9eff")
 
 root.mainloop()
